@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Online chiti</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffd1dc, #e0c3fc, #fff1eb);
+    color: #b03060;
+  }
+
+  h1 {
+    position: absolute;
+    top: 25px;
+    width: 100%;
+    text-align: center;
+    color: #b03060;
+    z-index: 5;
+  }
+
+  .envelopes {
+    display: flex;
+    gap: 28px;
+    z-index: 5;
+  }
+
+  .envelope {
+    width: 150px;
+    height: 100px;
+    background: white;
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 12px 30px rgba(176,48,96,0.25);
+    animation: wiggle 3s infinite;
+    transition: transform 0.3s;
+  }
+
+  @keyframes wiggle {
+    0%, 90%, 100% { transform: rotate(0); }
+    92% { transform: rotate(2deg); }
+    96% { transform: rotate(-2deg); }
+  }
+
+  .envelope:hover {
+    transform: scale(1.08);
+  }
+
+  .flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-left: 75px solid transparent;
+    border-right: 75px solid transparent;
+    border-top: 55px solid #ffe6ee;
+    transform-origin: top;
+    transition: transform 0.6s;
+  }
+
+  .envelope.open .flap {
+    transform: rotateX(180deg);
+  }
+
+  .label {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    font-weight: bold;
+    color: #b03060;
+  }
+
+  .message {
+    display: none;
+    position: absolute;
+    bottom: 165px;
+    background: rgba(255,255,255,0.92);
+    padding: 22px;
+    border-radius: 18px;
+    border: 1px solid #f2a1c7;
+    max-width: 320px;
+    text-align: center;
+    color: #7a1f46;
+    animation: letterOut 0.5s ease;
+    z-index: 6;
+    box-shadow: 0 10px 30px rgba(176,48,96,0.2);
+  }
+
+  @keyframes letterOut {
+    from {
+      transform: translateY(40px) scale(0.8);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Floating hearts */
+  .heart {
+    position: fixed;
+    bottom: -20px;
+    font-size: 20px;
+    animation: floatUp 6s linear infinite;
+    opacity: 0.7;
+    z-index: 1;
+  }
+
+  @keyframes floatUp {
+    from { transform: translateY(0); opacity: 0; }
+    to { transform: translateY(-110vh); opacity: 1; }
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Online chitii from Hanamkonda to Bijapur to Ammadii</h1>
+
+<canvas id="fireworks"></canvas>
+
+<div class="envelopes">
+
+  <div class="envelope" onclick="openMsg('newyear', this)">
+    <div class="flap"></div>
+    <div class="label">🎆Chitii no 1</div>
+  </div>
+
+  <div class="envelope" onclick="openMsg('thanks', this)">
+    <div class="flap"></div>
+    <div class="label">Chitii no 2 ❤️</div>
+  </div>
+
+  <div class="envelope" onclick="openMsg('sorry', this)">
+    <div class="flap"></div>
+    <div class="label">Chittin no 3 😁</div>
+  </div>
+
+</div>
+
+<div id="newyear" class="message">
+  🎉 Happy New Year ❤️<br><br>
+  Oyee iss year hum aur bohot trips aur adventure karna yaad rakho ha aur hum dono bohot strong hona tum switch hona aur mei tho tumara mini heart attacks se bachne key liye aur strong banna 😂 majak kia hum dono accha banna jana hai na forigen waha bhi karna hai na adventures<br>
+</div>
+
+<div id="thanks" class="message">
+  Thank you mera zindagi mei anekey liye  bohot acchi ho tum kabhi mat jaoo bhuduu<br><br>
+  Promise hum pura end takhhh bohot sara new years karna<br>
+  Love youuuuu<br>
+  Aur Thank you mera rona bhi bohot emotional hu na mei😅 
+</div>
+
+<div id="sorry" class="message">
+  Sorry ammadiii muhje kabhi tumhe nahi chodna<br><br>
+  Subha se dimag khaya mei sorry sorry sorry mei sach mei ghada hu tum jo bolti chup chap sunnta huu ha jab galt bolti tab bolta huu<br><br>
+  sorryyyyyyyyyyyyyyyy
+</div>
+
+<script>
+  /* Fireworks */
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+
+  let particles = [];
+
+  function explode(x, y) {
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x, y,
+        vx: Math.random()*6 - 3,
+        vy: Math.random()*6 - 3,
+        life: 90
+      });
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p, i) => {
+      ctx.fillStyle = "hsl(330,80%,65%)";
+      ctx.fillRect(p.x, p.y, 3, 3);
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life--;
+      if (p.life <= 0) particles.splice(i,1);
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  /* Fireworks follow taps */
+  document.addEventListener("click", e => {
+    explode(e.clientX, e.clientY);
+  });
+
+  function openMsg(id, el) {
+    document.querySelectorAll('.message').forEach(m => m.style.display = "none");
+    document.querySelectorAll('.envelope').forEach(e => e.classList.remove("open"));
+
+    el.style.transform = "scale(1.15)";
+    setTimeout(() => {
+      el.style.transform = "";
+      el.classList.add("open");
+      document.getElementById(id).style.display = "block";
+      explode(innerWidth / 2, innerHeight / 2);
+    }, 300);
+  }
+
+  /* Floating hearts generator */
+  setInterval(() => {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (4 + Math.random()*4) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 8000);
+  }, 700);
+
+  /* Fake last chitii prank */
+  setTimeout(() => {
+    alert("🥺 Last chitii hai... pakka?");
+    setTimeout(() => {
+      alert("😂 Mazak tha! Teen chitii hi hai ❤️");
+    }, 1200);
+  }, 4000);
+</script>
+
+</body>
+</html>
